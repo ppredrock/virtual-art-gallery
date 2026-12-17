@@ -1,4 +1,5 @@
 import Link from "next/link";
+import QRCode from "qrcode";
 import { Crest } from "@/components/Crest";
 import { BRAND } from "@/lib/brand";
 import { getArtistProfile, listPublishedExhibitionsWithPreviews } from "@/lib/queries";
@@ -18,6 +19,13 @@ export default async function Home() {
     getArtistProfile(),
   ]);
   const igUrl = instagramHref(artist.instagram);
+  const igQrDataUrl = igUrl
+    ? await QRCode.toDataURL(igUrl, {
+        width: 240,
+        margin: 1,
+        color: { dark: "#240f52", light: "#fbf7ee" },
+      })
+    : null;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -141,41 +149,64 @@ export default async function Home() {
                 )}
               </div>
 
-              <div className="mt-6 grid gap-2.5 border-t border-gold-300/40 pt-5 text-sm sm:grid-cols-2">
-                {artist.instagram && (
-                  <div className="flex flex-col">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-royal-600">Instagram · DM for Orders</span>
-                    {igUrl ? (
-                      <a href={igUrl} target="_blank" rel="noreferrer" className="font-medium text-royal-900 hover:text-gold-700">
-                        {artist.instagram}
+              <div className="mt-6 flex flex-col gap-5 border-t border-gold-300/40 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="grid flex-1 gap-2.5 text-sm sm:grid-cols-2">
+                  {artist.instagram && (
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-royal-600">Instagram · DM for Orders</span>
+                      {igUrl ? (
+                        <a
+                          href={igUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-medium text-royal-800 underline decoration-gold-500/70 underline-offset-4 transition hover:text-gold-700"
+                        >
+                          {artist.instagram}
+                        </a>
+                      ) : (
+                        <span className="font-medium text-royal-900">{artist.instagram}</span>
+                      )}
+                    </div>
+                  )}
+                  {artist.email && (
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-royal-600">Email</span>
+                      <a
+                        href={`mailto:${artist.email}`}
+                        className="font-medium text-royal-800 underline decoration-gold-500/70 underline-offset-4 transition hover:text-gold-700"
+                      >
+                        {artist.email}
                       </a>
-                    ) : (
-                      <span className="font-medium text-royal-900">{artist.instagram}</span>
-                    )}
-                  </div>
-                )}
-                {artist.email && (
-                  <div className="flex flex-col">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-royal-600">Email</span>
-                    <a
-                      href={`mailto:${artist.email}`}
-                      className="font-medium text-royal-800 underline decoration-gold-500/70 underline-offset-4 transition hover:text-gold-700"
-                    >
-                      {artist.email}
-                    </a>
-                  </div>
-                )}
-                {artist.phone && (
-                  <div className="flex flex-col">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-royal-600">Phone / WhatsApp</span>
-                    <span className="font-medium text-royal-900">{artist.phone}</span>
-                  </div>
-                )}
-                {artist.location && (
-                  <div className="flex flex-col sm:col-span-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-royal-600">Studio</span>
-                    <span className="font-medium text-royal-900">{artist.location}</span>
-                  </div>
+                    </div>
+                  )}
+                  {artist.phone && (
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-royal-600">Phone / WhatsApp</span>
+                      <span className="font-medium text-royal-900">{artist.phone}</span>
+                    </div>
+                  )}
+                  {artist.location && (
+                    <div className="flex flex-col sm:col-span-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-royal-600">Studio</span>
+                      <span className="font-medium text-royal-900">{artist.location}</span>
+                    </div>
+                  )}
+                </div>
+
+                {igQrDataUrl && igUrl && (
+                  <a
+                    href={igUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group flex shrink-0 flex-col items-center self-start rounded-xl border border-gold-400/70 bg-ivory p-2.5 text-center shadow-sm transition hover:border-gold-600 sm:self-center"
+                    title="Scan or click to open Instagram"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={igQrDataUrl} alt={`Instagram QR code for ${artist.instagram}`} className="h-24 w-24 rounded" />
+                    <span className="mt-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-royal-800 group-hover:text-gold-700">
+                      Scan for Instagram
+                    </span>
+                  </a>
                 )}
               </div>
             </div>
