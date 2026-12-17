@@ -18,6 +18,7 @@ const sans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://mimmibrushstroke.com"),
   title: BRAND.name,
   description: BRAND.tagline,
 };
